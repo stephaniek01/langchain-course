@@ -3,39 +3,26 @@ from langchain.agents import create_agent
 from langchain.tools import tool
 from langchain_core.messages import HumanMessage
 from langchain_groq import ChatGroq
-from tavily import TavilyClient
+from langchain_tavily import TavilySearch
 
 dotenv.load_dotenv()
-tavily = TavilyClient()
-
-
-@tool
-def search_tool(query: str) -> str:
-    """
-    Tool that searches over internet
-    Args:
-        query: The query to search for
-    Returns:
-        The search result
-    """
-    return tavily.search(query=query)
-
 
 llm = ChatGroq(temperature=0, model="openai/gpt-oss-120b")
-tools = [search_tool]
+
+# seting a basic tavily search for less tokens for the LLM
+tools = [
+    TavilySearch(
+        max_results=1,
+        search_depth="basic",
+    )
+]
 agent = create_agent(model=llm, tools=tools)
 
 
 def main():
     print("Hello from langchain-course!")
     result = agent.invoke(
-        {
-            "messages": [
-                HumanMessage(
-                    content="Should I wear a coat while going out in Bath today?"
-                )
-            ]
-        }
+        {"messages": [HumanMessage(content="Temperature in degree celcius for Tokyo")]}
     )
     print(result)
 
